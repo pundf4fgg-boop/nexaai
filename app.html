@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co https://*.workers.dev; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<title>NexaAI | แชท</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1f6bff;--txt:#e8f0ff;--mut:#8da2c7;--line:rgba(110,160,255,.22);--glass:rgba(18,42,88,.55);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}html{background:#030918}
+body{margin:0;font:400 15.5px/1.6 'Plus Jakarta Sans','Noto Sans Thai',system-ui,sans-serif;color:var(--txt);background:radial-gradient(80% 50% at 50% 0,rgba(31,107,255,.35),transparent 70%),#040b1c}
+a{color:inherit;text-decoration:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #7fb0ff;outline-offset:2px}
+.auth{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:400px;background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:28px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:block;font-weight:700;font-size:20px;margin-bottom:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;background:rgba(255,255,255,.05);padding:4px;border-radius:99px}
+.tabs button{border:0;border-radius:99px;padding:8px;background:none;color:var(--mut);font:inherit;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+.f{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:inherit;margin-bottom:12px}
+.btn{width:100%;border:0;border-radius:99px;padding:12px;background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.lnk{background:none;border:0;color:#8db6ff;font:inherit;font-size:13.5px;cursor:pointer;padding:10px 0 0}
+.note{min-height:22px;font-size:13.5px;color:#ffd27a;margin:4px 0 8px}
+#app{display:grid;grid-template-columns:270px 1fr;height:100%}
+.side{display:flex;flex-direction:column;background:rgba(6,16,40,.94);border-right:1px solid var(--line);padding:16px;min-height:0}
+.side .new{margin:14px 0}
+.list{flex:1;overflow:auto;min-height:0}
+.ci{display:flex;align-items:center;border-radius:10px}
+.ci:hover,.ci.on{background:rgba(255,255,255,.07)}
+.ci .t{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--txt);font:inherit;font-size:14px;padding:9px 10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .x{background:none;border:0;color:var(--mut);cursor:pointer;padding:6px 10px}
+.me{font-size:12.5px;color:var(--mut);overflow-wrap:anywhere;margin:10px 0 6px}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{display:none;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bar button{background:none;border:0;color:var(--txt);font:inherit;font-size:20px;cursor:pointer}
+#msgs{flex:1;overflow:auto;padding:22px 18px;display:flex;flex-direction:column}
+.m{max-width:min(720px,88%);padding:11px 15px;border-radius:16px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.user{margin-left:auto;background:var(--blue)}
+.m.assistant{background:var(--glass);border:1px solid var(--line)}
+.m.err{border-color:#ffd27a;color:#ffd27a}
+.empty{margin:auto;text-align:center;color:var(--mut);max-width:360px}
+.comp{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--line)}
+.comp textarea{flex:1;resize:none;min-height:46px;max-height:140px;margin:0}
+.comp .btn{width:auto;padding:0 22px}
+@media(max-width:799px){
+#app{grid-template-columns:1fr}
+.side{position:fixed;z-index:5;top:0;bottom:0;left:0;width:82%;max-width:300px;padding-top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-102%);transition:transform .2s}
+.side.open{transform:none}
+.bar{display:block}
+}
+</style>
+</head>
+<body>
+<main class="auth" id="auth">
+  <div class="card">
+    <a class="brand" href="index.html">NexaAI</a>
+    <div class="tabs"><button type="button" id="tIn" class="on">เข้าสู่ระบบ</button><button type="button" id="tUp">สมัครสมาชิก</button></div>
+    <form id="af">
+      <input class="f" id="em" type="email" placeholder="อีเมล" autocomplete="email" required>
+      <input class="f" id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" autocomplete="current-password" minlength="8" required>
+      <div class="note" id="note" role="status"></div>
+      <button class="btn" id="sub" type="submit">เข้าสู่ระบบ</button>
+    </form>
+    <button class="lnk" id="forgot" type="button">ลืมรหัสผ่าน</button>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <aside class="side" id="side">
+    <a class="brand" href="index.html">NexaAI</a>
+    <button class="btn new" id="newc" type="button">แชทใหม่</button>
+    <div class="list" id="list"></div>
+    <div class="me" id="me"></div>
+    <button class="lnk" id="out" type="button">ออกจากระบบ</button>
+  </aside>
+  <section class="main">
+    <div class="bar"><button id="menu" type="button" aria-label="เมนู">☰</button></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div class="comp">
+      <textarea class="f" id="in" rows="1" placeholder="พิมพ์บรีฟหรือคำถาม…" aria-label="ข้อความ"></textarea>
+      <button class="btn" id="send" type="button">ส่ง</button>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ===== ตั้งค่า 3 บรรทัดนี้ (ค่าเหล่านี้เปิดเผยได้) ห้ามใส่ service_role หรือ API key ของ Anthropic ที่นี่ =====
+const CFG={SUPABASE_URL:'https://YOUR-PROJECT.supabase.co',SUPABASE_ANON_KEY:'YOUR-ANON-KEY',API_URL:'https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev'};
+const $=s=>document.querySelector(s);
+const sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+let mode='in',chatId=null,msgs=[],busy=false;
+const note=t=>{$('#note').textContent=t||''};
+if(CFG.SUPABASE_URL.includes('YOUR-'))note('ยังไม่ได้ตั้งค่า CFG ในไฟล์ app.html');
+
+function setMode(m){mode=m;$('#tIn').classList.toggle('on',m==='in');$('#tUp').classList.toggle('on',m==='up');$('#sub').textContent=m==='in'?'เข้าสู่ระบบ':'สมัครสมาชิก';$('#pw').autocomplete=m==='in'?'current-password':'new-password';note('')}
+$('#tIn').onclick=()=>setMode('in');$('#tUp').onclick=()=>setMode('up');
+
+$('#af').onsubmit=async e=>{
+  e.preventDefault();note('');
+  const email=$('#em').value.trim(),password=$('#pw').value;
+  if(mode==='up'){
+    const r=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+    note(r.error?r.error.message:r.data.session?'':'ส่งอีเมลยืนยันแล้ว กรุณาตรวจกล่องจดหมาย (รวมถึงสแปม)');
+  }else{
+    const r=await sb.auth.signInWithPassword({email,password});
+    if(r.error)note('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+  }
+};
+$('#forgot').onclick=async()=>{
+  const email=$('#em').value.trim();
+  if(!email){note('กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน"');return}
+  await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  note('ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว');
+};
+
+sb.auth.onAuthStateChange((ev,s)=>setTimeout(async()=>{
+  $('#auth').hidden=!!s;$('#app').hidden=!s;
+  if(!s){chatId=null;msgs=[];return}
+  $('#me').textContent=s.user.email;
+  if(ev==='PASSWORD_RECOVERY'){const p=prompt('ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัว)');if(p&&p.length>=8){const r=await sb.auth.updateUser({password:p});alert(r.error?r.error.message:'เปลี่ยนรหัสผ่านแล้ว')}}
+  if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'){await loadChats();draw();
+    let b=null;try{b=sessionStorage.getItem('nexa_brief');sessionStorage.removeItem('nexa_brief')}catch(e){}
+    if(b)$('#in').value=b}
+},0));
+
+$('#out').onclick=()=>sb.auth.signOut();
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+
+async function loadChats(){
+  const{data}=await sb.from('chats').select('id,title').order('created_at',{ascending:false});
+  const l=$('#list');l.textContent='';
+  (data||[]).forEach(c=>{
+    const row=document.createElement('div');row.className='ci'+(c.id===chatId?' on':'');
+    const t=document.createElement('button');t.className='t';t.type='button';t.textContent=c.title;t.onclick=()=>openChat(c.id);
+    const x=document.createElement('button');x.className='x';x.type='button';x.textContent='✕';x.setAttribute('aria-label','ลบแชท');
+    x.onclick=async()=>{if(!confirm('ลบแชทนี้ถาวร?'))return;await sb.from('chats').delete().eq('id',c.id);if(chatId===c.id){chatId=null;msgs=[];draw()}loadChats()};
+    row.append(t,x);l.append(row);
+  });
+}
+async function openChat(id){
+  chatId=id;$('#side').classList.remove('open');
+  const{data}=await sb.from('messages').select('role,content').eq('chat_id',id).order('created_at').order('id');
+  msgs=data||[];draw();loadChats();
+}
+$('#newc').onclick=()=>{chatId=null;msgs=[];draw();loadChats();$('#side').classList.remove('open');$('#in').focus()};
+
+function draw(){
+  const box=$('#msgs');box.textContent='';
+  if(!msgs.length&&!busy){const d=document.createElement('div');d.className='empty';d.textContent='เริ่มบรีฟแคมเปญแรกของคุณได้เลย ประวัติแชทจะถูกเก็บไว้ในบัญชีของคุณเท่านั้น';box.append(d)}
+  msgs.forEach(m=>{const d=document.createElement('div');d.className='m '+m.role+(m.err?' err':'');d.textContent=m.content;box.append(d)});
+  if(busy){const d=document.createElement('div');d.className='m assistant';d.textContent='กำลังคิด…';box.append(d)}
+  box.scrollTop=box.scrollHeight;
+}
+
+async function send(){
+  const t=$('#in').value.trim();if(!t||busy)return;
+  busy=true;$('#in').value='';
+  try{
+    if(!chatId){
+      const{data,error}=await sb.from('chats').insert({title:t.slice(0,40)}).select().single();
+      if(error)throw error;chatId=data.id;loadChats();
+    }
+    msgs.push({role:'user',content:t});draw();
+    const i1=await sb.from('messages').insert({chat_id:chatId,role:'user',content:t});
+    if(i1.error)throw i1.error;
+    const{data:{session}}=await sb.auth.getSession();
+    const r=await fetch(CFG.API_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({messages:msgs.filter(m=>!m.err).map(m=>({role:m.role,content:m.content}))})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===429?'ใช้ครบโควตาวันนี้แล้ว ลองใหม่พรุ่งนี้':'AI ตอบไม่สำเร็จ ลองส่งอีกครั้ง');
+    msgs.push({role:'assistant',content:j.text});
+    await sb.from('messages').insert({chat_id:chatId,role:'assistant',content:j.text});
+  }catch(e){msgs.push({role:'assistant',content:e.message||'เกิดข้อผิดพลาด',err:1})}
+  busy=false;draw();
+}
+$('#send').onclick=send;
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+</script>
+</body>
+</html>
